@@ -1,11 +1,9 @@
 # InvisiRisk dev - regression + perf after host_classification / intent_classification
 # IR project: ClassifRegression - GitHub Actions / gha-classif-regression-multi-ecosystem
 # Secret needed: IR_TOKEN (the API key shown on that project's setup page in app.dev.invisirisk.com)
-name: classif-regression
+name: classif-regression - Stage
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       perf_level:
