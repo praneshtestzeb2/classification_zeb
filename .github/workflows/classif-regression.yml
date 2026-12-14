@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  IR_API_URL: https://app.dev.invisirisk.com
+  IR_API_URL: https://app.stage.invisirisk.com
 
 jobs:
   # ---------- functional regression: one job per ecosystem ----------
