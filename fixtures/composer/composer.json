@@ -1,0 +1,10 @@
+{
+  "name": "invisirisk-test/ir-classif-regression-composer",
+  "description": "composer fixture for PSE/BAF classification regression",
+  "type": "project",
+  "require": {
+    "monolog/monolog": "^3.5",
+    "guzzlehttp/guzzle": "^7.8"
+  },
+  "config": { "platform-check": false }
+}
