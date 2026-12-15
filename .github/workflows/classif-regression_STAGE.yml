@@ -32,10 +32,11 @@ jobs:
     steps:
       # ============= InvisiRisk Setup =============
       - name: Setup PSE
-        uses: invisirisk/pse-action@latest
+        uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
+          classification: false
       # ============= InvisiRisk Setup End =============
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup PSE (sidecar)
-        uses: invisirisk/pse-action@latest
+        uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
@@ -84,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup PSE
-        uses: invisirisk/pse-action@latest
+        uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
@@ -103,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup PSE
-        uses: invisirisk/pse-action@latest
+        uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
@@ -120,7 +121,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Setup PSE
-        uses: invisirisk/pse-action@latest
+        uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
