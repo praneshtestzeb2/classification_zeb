@@ -1,0 +1,114 @@
+# InvisiRisk dev - regression + perf after host_classification / intent_classification
+# IR project: ClassifRegression - GitHub Actions / gha-classif-regression-multi-ecosystem
+# Secret needed: IR_TOKEN (the API key shown on that project's setup page in app.dev.invisirisk.com)
+name: classif-regression - DEV
+
+on:
+  workflow_dispatch:
+    inputs:
+      perf_level:
+        description: "perf load size"
+        type: choice
+        options: [small, medium, large]
+        default: medium
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  # ---------- functional regression: one job per ecosystem ----------
+  ecosystem:
+    name: regression-${{ matrix.eco }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        eco: [npm, pip, go, cargo, composer, bundler, dotnet]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: matrix.eco == 'npm'
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        if: matrix.eco == 'pip'
+        with: { python-version: "3.12" }
+      - uses: actions/setup-go@v5
+        if: matrix.eco == 'go'
+        with: { go-version: "1.22", cache: false }
+      - uses: ruby/setup-ruby@v1
+        if: matrix.eco == 'bundler'
+        with: { ruby-version: "3.3" }
+      - uses: actions/setup-dotnet@v4
+        if: matrix.eco == 'dotnet'
+        with: { dotnet-version: "8.0.x" }
+      - name: Workload ${{ matrix.eco }}
+        run: bash scripts/run-workload.sh ${{ matrix.eco }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "results-${{ matrix.eco }}", path: results/, if-no-files-found: ignore }
+
+  # Maven needs the sidecar mode to capture JVM traffic
+  maven:
+    name: regression-maven
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Workload maven
+        run: bash scripts/run-workload.sh maven
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-maven, path: results/, if-no-files-found: ignore }
+
+  docker:
+    name: regression-docker-buildkit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker build through BAF frontend
+        env:
+          PSE_CA_CERT_PATH: /etc/ssl/certs/pse.pem
+        run: bash scripts/run-workload.sh docker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-docker, path: results/, if-no-files-found: ignore }
+
+  # ---------- every host type / request intent the classifier must label ----------
+  egress-matrix:
+    name: egress-matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/egress-matrix.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-egress, path: results/, if-no-files-found: ignore }
+
+  # ---------- performance / memory ----------
+  perf:
+    name: perf-${{ github.event.inputs.perf_level || 'medium' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Perf load
+        env:
+          PERF_LEVEL: ${{ github.event.inputs.perf_level || 'medium' }}
+        run: bash scripts/perf-load.sh
+      - name: Perf summary
+        if: always()
+        run: |
+          {
+            echo '### PSE perf (${{ github.event.inputs.perf_level || 'medium' }})'
+            echo '```'
+            cat results/perf-results.txt 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-perf, path: results/, if-no-files-found: ignore }
