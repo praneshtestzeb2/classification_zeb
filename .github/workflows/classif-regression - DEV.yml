@@ -1,6 +1,6 @@
 # InvisiRisk dev - regression + perf after host_classification / intent_classification
 # IR project: ClassifRegression - GitHub Actions / gha-classif-regression-multi-ecosystem
-# Secret needed: IR_TOKEN (the API key shown on that project's setup page in app.dev.invisirisk.com)
+# Secret needed: IR_TOKEN_DEV (the API key shown on that project's setup page in app.dev.invisirisk.com)
 name: classif-regression - DEV
 
 on:
@@ -17,6 +17,9 @@ permissions:
   actions: read
   contents: read
 
+env:
+  IR_API_URL: https://app.dev.invisirisk.com
+
 jobs:
   # ---------- functional regression: one job per ecosystem ----------
   ecosystem:
@@ -27,6 +30,13 @@ jobs:
       matrix:
         eco: [npm, pip, go, cargo, composer, bundler, dotnet]
     steps:
+      # ============= InvisiRisk Setup =============
+      - name: Setup PSE
+        uses: invisirisk/pse-action@latest
+        with:
+          api_url: ${{ env.IR_API_URL }}
+          app_token: ${{ secrets.IR_TOKEN_DEV }}
+      # ============= InvisiRisk Setup End =============
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         if: matrix.eco == 'npm'
@@ -54,6 +64,12 @@ jobs:
     name: regression-maven
     runs-on: ubuntu-latest
     steps:
+      - name: Setup PSE (sidecar)
+        uses: invisirisk/pse-action@latest
+        with:
+          api_url: ${{ env.IR_API_URL }}
+          app_token: ${{ secrets.IR_TOKEN_DEV }}
+          mode: sidecar
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
@@ -67,6 +83,11 @@ jobs:
     name: regression-docker-buildkit
     runs-on: ubuntu-latest
     steps:
+      - name: Setup PSE
+        uses: invisirisk/pse-action@latest
+        with:
+          api_url: ${{ env.IR_API_URL }}
+          app_token: ${{ secrets.IR_TOKEN_DEV }}
       - uses: actions/checkout@v4
       - name: Docker build through BAF frontend
         env:
@@ -81,6 +102,11 @@ jobs:
     name: egress-matrix
     runs-on: ubuntu-latest
     steps:
+      - name: Setup PSE
+        uses: invisirisk/pse-action@latest
+        with:
+          api_url: ${{ env.IR_API_URL }}
+          app_token: ${{ secrets.IR_TOKEN_DEV }}
       - uses: actions/checkout@v4
       - run: bash scripts/egress-matrix.sh
       - uses: actions/upload-artifact@v4
@@ -93,6 +119,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Setup PSE
+        uses: invisirisk/pse-action@latest
+        with:
+          api_url: ${{ env.IR_API_URL }}
+          app_token: ${{ secrets.IR_TOKEN_DEV }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
