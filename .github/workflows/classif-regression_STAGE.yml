@@ -36,7 +36,7 @@ jobs:
         with:
           api_url: ${{ env.IR_API_URL }}
           app_token: ${{ secrets.IR_TOKEN }}
-          classification: false
+          classification: off
       # ============= InvisiRisk Setup End =============
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
