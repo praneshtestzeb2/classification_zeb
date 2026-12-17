@@ -90,8 +90,6 @@ jobs:
           app_token: ${{ secrets.IR_TOKEN_DEV }}
       - uses: actions/checkout@v4
       - name: Docker build through BAF frontend
-        env:
-          PSE_CA_CERT_PATH: /etc/ssl/certs/pse.pem
         run: bash scripts/run-workload.sh docker
       - uses: actions/upload-artifact@v4
         if: always()

@@ -3,7 +3,7 @@
 # Safe to run more than once. Does nothing if there is no CA or no keytool.
 set -u
 CA="${PSE_CA_CERT_PATH:-/etc/ssl/certs/pse.pem}"
-[ -f "$CA" ] || { echo "java-trust: no PSE CA at $CA, skipping"; exit 0; }
+[ -s "$CA" ] || { echo "java-trust: no PSE CA at $CA, skipping"; exit 0; }
 command -v keytool >/dev/null 2>&1 || { echo "java-trust: keytool not found, skipping"; exit 0; }
 
 JH="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"

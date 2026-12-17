@@ -80,16 +80,20 @@ case "$ECO" in
     ;;
   docker)
     need docker
-    : "${PSE_PROXY_IP:?PSE_PROXY_IP not set - is PSE set up in this job?}"
-    CA="${PSE_CA_CERT_PATH:-/etc/ssl/certs/pse.pem}"
-    [ -f "$CA" ] || { echo "PSE CA not found at $CA" >&2; exit 3; }
     export DOCKER_BUILDKIT=1
-    run docker build \
-      --no-cache \
-      --build-arg BUILDKIT_SYNTAX="${BAF_BUILDKIT_IMAGE:-public.ecr.aws/w3c0c0n7/invisirisk/baf-buildkit:dev-test}" \
-      --secret id=pse-ca,src="$CA" \
-      --build-arg PSE_PROXY="http://${PSE_PROXY_IP}:3128" \
-      -t ir-classif-regression:ci .
+    if [ -z "${PSE_PROXY_IP:-}" ]; then
+      echo "PSE is not active in this job (pass-through); building without the BAF frontend"
+      run docker build --no-cache -t ir-classif-regression:ci .
+    else
+      CA="${PSE_CA_CERT_PATH:-/etc/ssl/certs/pse.pem}"
+      [ -f "$CA" ] || { echo "PSE CA not found at $CA" >&2; exit 3; }
+      run docker build \
+        --no-cache \
+        --build-arg BUILDKIT_SYNTAX="${BAF_BUILDKIT_IMAGE:-public.ecr.aws/w3c0c0n7/invisirisk/baf-buildkit:dev-test}" \
+        --secret id=pse-ca,src="$CA" \
+        --build-arg PSE_PROXY="http://${PSE_PROXY_IP}:3128" \
+        -t ir-classif-regression:ci .
+    fi
     ;;
   *)
     echo "unknown ecosystem: $ECO" >&2; exit 2 ;;
