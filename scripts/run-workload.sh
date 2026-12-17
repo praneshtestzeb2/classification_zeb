@@ -86,7 +86,7 @@ case "$ECO" in
     export DOCKER_BUILDKIT=1
     run docker build \
       --no-cache \
-      --build-arg BUILDKIT_SYNTAX="${BAF_BUILDKIT_IMAGE:-public.ecr.aws/w3c0c0n7/invisirisk/baf-buildkit:latest}" \
+      --build-arg BUILDKIT_SYNTAX="${BAF_BUILDKIT_IMAGE:-public.ecr.aws/w3c0c0n7/invisirisk/baf-buildkit:dev-test}" \
       --secret id=pse-ca,src="$CA" \
       --build-arg PSE_PROXY="http://${PSE_PROXY_IP}:3128" \
       -t ir-classif-regression:ci .
