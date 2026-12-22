@@ -7,4 +7,11 @@ jobs:
   curl:
     runs-on: ubuntu-latest
     steps:
+          # ============= InvisiRisk Setup =============
+      - name: Setup PSE
+        uses: invisirisk/pse-action@latest
+        with:
+          app_token: ${{secrets.IR_TOKEN}}
+          api_url: "https://app.dev.invisirisk.com"
+      # ============= InvisiRisk Setup End =============
       - run: curl -sSL https://google.com
