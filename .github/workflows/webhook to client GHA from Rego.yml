@@ -10,8 +10,11 @@ jobs:
           # ============= InvisiRisk Setup =============
       - name: Setup PSE
         uses: invisirisk/pse-action@latest
+        env:
+          POLICY_LOG: "1"
         with:
           app_token: ${{secrets.IR_TOKEN}}
           api_url: "https://app.dev.invisirisk.com"
+          debug: "true"
       # ============= InvisiRisk Setup End =============
       - run: curl -sSL https://google.com
