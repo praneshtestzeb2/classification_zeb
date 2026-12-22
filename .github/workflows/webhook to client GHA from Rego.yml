@@ -1,0 +1,10 @@
+name: webhook to client GHA from Rego
+
+on:
+  workflow_dispatch:
+
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sSL https://google.com
