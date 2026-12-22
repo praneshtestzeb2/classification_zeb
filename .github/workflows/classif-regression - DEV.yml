@@ -141,3 +141,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: results-perf, path: results/, if-no-files-found: ignore }
+        
+  System_Lists:
+      name: system_list
+      runs-on: ubuntu-latest
+      steps:
+        - name: Install MALWARE package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/abilityrequests-0.0.5-py2.py3-none-any.whl
+  
+        - name: Install KEV package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/salt-2015.8.0rc1-py2.py3-none-any.whl
+          
+        - name: Install Critical Vulnerable package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/monailabel-0.8.5.py3-none-any.whl
+    
