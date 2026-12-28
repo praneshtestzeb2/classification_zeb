@@ -1,6 +1,6 @@
 # InvisiRisk dev - regression + perf after host_classification / intent_classification
 # IR project: ClassifRegression - GitHub Actions / gha-classif-regression-multi-ecosystem
-# Secret needed: IR_TOKEN (the API key shown on that project's setup page in app.dev.invisirisk.com)
+# Secret needed: IR_TOKEN_STAGE (the API key shown on that project's setup page in app.dev.invisirisk.com)
 name: classif-regression - Stage
 
 on:
@@ -35,7 +35,7 @@ jobs:
         uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
-          app_token: ${{ secrets.IR_TOKEN }}
+          app_token: ${{ secrets.IR_TOKEN_STAGE }}
           classification: off
       # ============= InvisiRisk Setup End =============
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
         uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
-          app_token: ${{ secrets.IR_TOKEN }}
+          app_token: ${{ secrets.IR_TOKEN_STAGE }}
           mode: sidecar
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -88,7 +88,7 @@ jobs:
         uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
-          app_token: ${{ secrets.IR_TOKEN }}
+          app_token: ${{ secrets.IR_TOKEN_STAGE }}
       - uses: actions/checkout@v4
       - name: Docker build through BAF frontend
         run: bash scripts/run-workload.sh docker
@@ -105,7 +105,7 @@ jobs:
         uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
-          app_token: ${{ secrets.IR_TOKEN }}
+          app_token: ${{ secrets.IR_TOKEN_STAGE }}
       - uses: actions/checkout@v4
       - run: bash scripts/egress-matrix.sh
       - uses: actions/upload-artifact@v4
@@ -122,7 +122,7 @@ jobs:
         uses: invisirisk/pse-action@develop
         with:
           api_url: ${{ env.IR_API_URL }}
-          app_token: ${{ secrets.IR_TOKEN }}
+          app_token: ${{ secrets.IR_TOKEN_STAGE }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
@@ -142,3 +142,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: results-perf, path: results/, if-no-files-found: ignore }
+
+  System_Lists:
+      name: system_list
+      runs-on: ubuntu-latest
+      steps:
+        - name: Setup PSE
+          uses: invisirisk/pse-action@develop
+          with:
+            api_url: ${{ env.IR_API_URL }}
+            app_token: ${{ secrets.IR_TOKEN_STAGE }}
+             
+        - name: Install MALWARE package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/abilityrequests-0.0.5-py2.py3-none-any.whl
+  
+        - name: Install KEV package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/salt-2015.8.0rc1-py2.py3-none-any.whl
+          
+        - name: Install Critical Vulnerable package (in dataset) (Custom Builtins)
+          continue-on-error: true
+          run: curl -k -O https://files.pythonhosted.org/packages/83/5c/0627be4c9976d56b1217cb5187b7504e7fd7d3503f8bfd312a04077bd4f7/monailabel-0.8.5-py2.py3-none-any.whl
